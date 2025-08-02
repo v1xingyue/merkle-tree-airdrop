@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CloudUpload, FolderOpen, CheckCircle, XCircle, Play } from "lucide-react";
+import { CloudUpload, FolderOpen, CheckCircle, XCircle, Play, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface CsvRow {
@@ -139,14 +139,31 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
     }
   };
 
+  const handleDownloadSample = () => {
+    window.open('/api/sample-csv', '_blank');
+  };
+
   const validRows = csvData.filter(row => row.valid).length;
   const invalidRows = csvData.length - validRows;
 
   return (
     <Card className="overflow-hidden">
       <div className="px-6 py-4 border-b border-slate-200">
-        <h2 className="text-lg font-semibold text-slate-900">CSV File Upload</h2>
-        <p className="text-sm text-slate-600 mt-1">Upload your CSV file containing addresses and airdrop amounts</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">CSV File Upload</h2>
+            <p className="text-sm text-slate-600 mt-1">Upload your CSV file containing addresses and airdrop amounts</p>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleDownloadSample}
+            className="flex items-center gap-2"
+          >
+            <Download size={16} />
+            Download Sample
+          </Button>
+        </div>
       </div>
       
       <CardContent className="p-6">

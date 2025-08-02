@@ -54,6 +54,20 @@ function processCsvData(rawData: any[]): ProcessedCsvData {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Download sample CSV file
+  app.get("/api/sample-csv", (req, res) => {
+    const sampleData = [
+      "address,amount",
+      "0x742d35Cc663473Cc6F8cd9D8A6a5b54f0aF7e8E8,1000.5",
+      "0x8ba1f109551bD432803012645Hfd3847ce1ef6c14,750.25",
+      "0x1234567890123456789012345678901234567890,500.0"
+    ].join('\n');
+    
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="sample-airdrop.csv"');
+    res.send(sampleData);
+  });
+
   // Upload CSV and generate Merkle tree
   app.post("/api/upload", upload.single("csvFile"), async (req, res) => {
     try {
