@@ -27,10 +27,11 @@ Preferred communication style: Simple, everyday language.
 - **Storage Pattern**: Interface-based storage abstraction (currently in-memory implementation)
 
 ### Data Storage Design
-- **Database**: PostgreSQL configured via Drizzle ORM
+- **Database**: PostgreSQL configured via Drizzle ORM (actively connected and in use)
 - **Schema**: Three main tables - users, merkle_tree_data, and airdrop_entries
 - **ORM**: Drizzle with Neon Database serverless driver
 - **Migrations**: Drizzle Kit for schema management and migrations
+- **Storage Implementation**: Upgraded from MemStorage to DatabaseStorage for persistent data
 
 ### Merkle Tree Implementation
 - **Algorithm**: Custom SHA-256 based Merkle tree generation
