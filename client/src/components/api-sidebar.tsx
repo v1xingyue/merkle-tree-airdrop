@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckCircle, XCircle, AlertTriangle, Download } from "lucide-react";
 
 export default function ApiSidebar() {
   const { data: trees } = useQuery({
@@ -53,6 +54,15 @@ export default function ApiSidebar() {
             </div>
             <code className="text-sm font-mono text-slate-700">/api/trees</code>
             <p className="text-xs text-slate-600 mt-2">List all generated Merkle trees</p>
+          </div>
+
+          <div className="border border-slate-200 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-2">
+              <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">GET</Badge>
+              <span className="text-xs text-slate-500">Download CSV</span>
+            </div>
+            <code className="text-sm font-mono text-slate-700">/api/trees/:id/download</code>
+            <p className="text-xs text-slate-600 mt-2">Download CSV file for specific airdrop</p>
           </div>
         </CardContent>
       </Card>
@@ -114,18 +124,32 @@ export default function ApiSidebar() {
         <CardContent className="p-6">
           <div className="space-y-3">
             {trees?.trees?.slice(0, 3).map((tree: any, index: number) => (
-              <div key={tree.id} className="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                  <CheckCircle className="text-green-600" size={16} />
+              <div key={tree.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <CheckCircle className="text-green-600" size={16} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">{tree.name}</p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {tree.description || tree.fileName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {parseInt(tree.totalEntries).toLocaleString()} entries • {
+                        new Date(tree.createdAt).toLocaleDateString()
+                      }
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-900 truncate">{tree.fileName}</p>
-                  <p className="text-xs text-slate-500">
-                    {parseInt(tree.totalEntries).toLocaleString()} entries • {
-                      new Date(tree.createdAt).toLocaleDateString()
-                    }
-                  </p>
-                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.open(`/api/trees/${tree.id}/download`, '_blank')}
+                  className="flex items-center gap-1"
+                >
+                  <Download size={14} />
+                  Download
+                </Button>
               </div>
             )) || (
               <div className="text-center py-8 text-slate-500">

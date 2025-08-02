@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CloudUpload, FolderOpen, CheckCircle, XCircle, Play, Download } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 interface CsvRow {
@@ -19,10 +22,16 @@ interface FileUploadProps {
   onUploadComplete: (result: any) => void;
 }
 
+interface AirdropFormData {
+  name: string;
+  description?: string;
+}
+
 export default function FileUpload({ onUploadComplete }: FileUploadProps) {
   const [csvData, setCsvData] = useState<CsvRow[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [airdropForm, setAirdropForm] = useState<AirdropFormData>({ name: '', description: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -32,6 +41,10 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
       console.log('Uploading file:', file.name, 'Size:', file.size);
       const formData = new FormData();
       formData.append('csvFile', file);
+      formData.append('name', airdropForm.name);
+      if (airdropForm.description) {
+        formData.append('description', airdropForm.description);
+      }
       
       const response = await apiRequest('POST', '/api/upload', formData);
       console.log('Upload response status:', response.status);
@@ -147,6 +160,15 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
   };
 
   const handleUpload = () => {
+    if (!airdropForm.name.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter an airdrop name",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (selectedFile) {
       uploadMutation.mutate(selectedFile);
     }
@@ -180,6 +202,31 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
       </div>
       
       <CardContent className="p-6">
+        {/* Airdrop Information Form */}
+        <div className="space-y-4 mb-6">
+          <div>
+            <Label htmlFor="airdrop-name">Airdrop Name *</Label>
+            <Input
+              id="airdrop-name"
+              placeholder="Enter airdrop name (e.g., Community Rewards Q1 2024)"
+              value={airdropForm.name}
+              onChange={(e) => setAirdropForm(prev => ({ ...prev, name: e.target.value }))}
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <Label htmlFor="airdrop-description">Description (Optional)</Label>
+            <Textarea
+              id="airdrop-description"
+              placeholder="Describe your airdrop campaign..."
+              value={airdropForm.description}
+              onChange={(e) => setAirdropForm(prev => ({ ...prev, description: e.target.value }))}
+              className="mt-1"
+              rows={3}
+            />
+          </div>
+        </div>
+
         {/* Upload Area */}
         <div
           className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer ${

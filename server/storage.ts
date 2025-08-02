@@ -60,6 +60,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const merkleTree: MerkleTreeData = { 
       ...data, 
+      description: data.description || null,
       id, 
       createdAt: new Date() 
     };

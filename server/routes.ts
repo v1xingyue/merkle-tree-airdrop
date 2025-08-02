@@ -78,6 +78,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.file.originalname.toLowerCase().endsWith('.csv')) {
         return res.status(400).json({ error: "File must be a CSV" });
       }
+      
+      const { name, description } = req.body;
+      if (!name || !name.trim()) {
+        return res.status(400).json({ error: "Airdrop name is required" });
+      }
 
       // Parse CSV
       const csvData: any[] = [];
@@ -115,6 +120,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Store Merkle tree data
       const treeData = await storage.createMerkleTree({
+        name: name.trim(),
+        description: description?.trim() || null,
         root: merkleTree.root,
         totalEntries: valid.length.toString(),
         totalAmount: totalAmount.toString(),
@@ -196,6 +203,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ trees });
     } catch (error) {
       console.error("Trees list error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Download CSV for specific tree
+  app.get("/api/trees/:treeId/download", async (req, res) => {
+    try {
+      const { treeId } = req.params;
+      const entries = await storage.getEntriesByTreeId(treeId);
+      const tree = await storage.getMerkleTree(treeId);
+      
+      if (!tree || entries.length === 0) {
+        return res.status(404).json({ error: "Tree or entries not found" });
+      }
+
+      // Generate CSV content
+      const csvHeader = "address,amount";
+      const csvRows = entries.map(entry => `${entry.address},${entry.amount}`);
+      const csvContent = [csvHeader, ...csvRows].join('\n');
+      
+      // Set response headers for download
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="${tree.name}-airdrop.csv"`);
+      res.send(csvContent);
+    } catch (error) {
+      console.error("Download error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

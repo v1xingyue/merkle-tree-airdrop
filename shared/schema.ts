@@ -11,6 +11,8 @@ export const users = pgTable("users", {
 
 export const merkleTreeData = pgTable("merkle_tree_data", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
   root: text("root").notNull(),
   totalEntries: decimal("total_entries").notNull(),
   totalAmount: decimal("total_amount").notNull(),
