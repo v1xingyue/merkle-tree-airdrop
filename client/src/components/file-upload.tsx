@@ -29,13 +29,23 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
   // Upload mutation
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
+      console.log('Uploading file:', file.name, 'Size:', file.size);
       const formData = new FormData();
       formData.append('csvFile', file);
       
       const response = await apiRequest('POST', '/api/upload', formData);
+      console.log('Upload response status:', response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Upload error response:', errorText);
+        throw new Error(`Upload failed with status ${response.status}: ${errorText}`);
+      }
+      
       return response.json();
     },
     onSuccess: (data) => {
+      console.log('Upload success:', data);
       toast({
         title: "Success",
         description: `Merkle tree generated with ${data.totalEntries} entries`,
@@ -43,6 +53,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
       onUploadComplete(data);
     },
     onError: (error: any) => {
+      console.error('Upload mutation error:', error);
       toast({
         title: "Upload Failed",
         description: error.message || "Failed to process CSV file",
@@ -80,10 +91,12 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
   }, [toast]);
 
   const handleFileSelect = async (file: File) => {
+    console.log('File selected:', file.name, 'Type:', file.type, 'Size:', file.size);
     setSelectedFile(file);
     
     // Preview CSV data
     const text = await file.text();
+    console.log('File content preview:', text.substring(0, 200) + '...');
     const lines = text.split('\n').filter(line => line.trim());
     
     if (lines.length < 2) {
