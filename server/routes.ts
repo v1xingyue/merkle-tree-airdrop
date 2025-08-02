@@ -5,7 +5,7 @@ import csv from "csv-parser";
 import { Readable } from "stream";
 import { storage } from "./storage";
 import { csvRowSchema, type CsvRow } from "@shared/schema";
-import { generateMerkleTree, generateMerkleProof } from "../client/src/lib/merkle-tree";
+import { generateMerkleTree, generateMerkleProof } from "./merkle-tree";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),

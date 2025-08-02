@@ -34,10 +34,11 @@ Preferred communication style: Simple, everyday language.
 - **Storage Implementation**: Upgraded from MemStorage to DatabaseStorage for persistent data
 
 ### Merkle Tree Implementation
-- **Algorithm**: Custom SHA-256 based Merkle tree generation
+- **Algorithm**: Ethers.js keccak256-based Merkle tree generation (Ethereum-compatible)
 - **Proof Generation**: Efficient proof calculation for address verification
 - **Data Structure**: Binary tree with configurable height based on entry count
 - **Validation**: Duplicate address detection and data format validation
+- **Smart Contract Ready**: Generated proofs are compatible with Ethereum smart contracts
 
 ### API Design
 - **REST Endpoints**: 

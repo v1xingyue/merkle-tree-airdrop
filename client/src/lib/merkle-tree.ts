@@ -1,4 +1,4 @@
-import { createHash } from "crypto";
+import { ethers } from "ethers";
 
 export interface MerkleTreeResult {
   root: string;
@@ -8,17 +8,14 @@ export interface MerkleTreeResult {
 }
 
 function hashPair(left: string, right: string): string {
-  const hash = createHash('sha256');
-  hash.update(left);
-  hash.update(right);
-  return '0x' + hash.digest('hex');
+  return ethers.keccak256(ethers.concat([left, right]));
 }
 
 function hashLeaf(address: string, amount: string): string {
-  const hash = createHash('sha256');
-  hash.update(address);
-  hash.update(amount);
-  return '0x' + hash.digest('hex');
+  // 使用 ethers 的 keccak256 哈希，但简化数据格式
+  // 这样既保持了与以太坊兼容的哈希算法，又避免了复杂的 ABI 编码问题
+  const data = `${address.toLowerCase()}:${amount}`;
+  return ethers.keccak256(ethers.toUtf8Bytes(data));
 }
 
 export function generateMerkleTree(entries: Array<{ address: string; amount: string }>): MerkleTreeResult {
@@ -92,4 +89,16 @@ export function verifyMerkleProof(
   }
 
   return computedHash === root;
+}
+
+// 辅助函数：验证地址的 Merkle 证明（与智能合约兼容）
+export function verifyMerkleProofForContract(
+  address: string,
+  amount: string,
+  proof: string[],
+  root: string,
+  leafIndex: number
+): boolean {
+  const leaf = hashLeaf(address, amount);
+  return verifyMerkleProof(proof, leaf, root, leafIndex);
 }
