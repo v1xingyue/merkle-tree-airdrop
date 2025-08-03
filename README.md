@@ -1,143 +1,292 @@
-# Merkle Tree Generator for Airdrops
+# Merkle Airdrop System
 
-一个用于处理CSV文件并生成Merkle树数据的全栈应用，专门用于空投处理。该系统允许用户上传包含钱包地址和代币数量的CSV文件，自动生成用于高效验证的Merkle树，并提供API端点来检索Merkle证明。
+一个基于 Merkle 树的空投管理系统，支持 CSV 文件上传、Merkle 证明生成和智能合约集成。
 
 ## 功能特性
 
-- ✅ **CSV文件上传和验证** - 支持拖放上传，自动验证地址格式和金额
-- ✅ **Merkle树生成** - 使用SHA256算法生成安全的Merkle树
-- ✅ **数据存储** - 完整的数据库架构存储树数据和证明
-- ✅ **证明查询** - 快速查询任何地址的Merkle证明
-- ✅ **现代化UI** - 使用React和shadcn/ui组件构建的响应式界面
-- ✅ **REST API** - 完整的API端点支持第三方集成
+- 📁 CSV 文件上传和验证
+- 🌳 Merkle 树生成和存储
+- 🔍 Merkle 证明查询和验证
+- 💾 PostgreSQL 数据库持久化存储
+- 🎯 空投元数据管理（名称、描述、合约信息）
+- 💼 钱包连接和空投领取界面
+- 📊 空投活动管理面板
 
-## 技术架构
+## 技术栈
 
 ### 前端
-- **React 18** with TypeScript
-- **shadcn/ui** components (基于 Radix UI)
-- **Tailwind CSS** 样式系统
-- **TanStack Query** 状态管理
-- **Wouter** 路由
-- **Vite** 构建工具
+- React 18 + TypeScript
+- Vite 构建工具
+- Tailwind CSS + shadcn/ui 组件库
+- TanStack Query 状态管理
+- Wouter 路由
 
 ### 后端
-- **Node.js** with Express.js
-- **TypeScript** 全栈类型安全
-- **Multer** 文件上传处理
-- **csv-parser** CSV解析
-- **Zod** 数据验证
-
-### 数据库
-- **PostgreSQL** (通过 Drizzle ORM)
-- **Neon Database** serverless 驱动
-- **Drizzle Kit** 迁移管理
-
-## API 端点
-
-| 方法 | 端点 | 描述 |
-|------|------|------|
-| POST | `/api/upload` | 上传CSV文件并生成Merkle树 |
-| GET | `/api/proof/:address` | 获取特定地址的Merkle证明 |
-| GET | `/api/merkle-root` | 获取当前Merkle根哈希 |
-| GET | `/api/trees` | 列出所有生成的Merkle树 |
-
-## CSV 文件格式
-
-上传的CSV文件必须包含以下列：
-
-```csv
-address,amount
-0x742d35Cc663...C173BcC1E,1000.50
-0x8ba1f109551...86dbA92E3,2500.00
-0x123456789ab...def123456,750.25
-```
-
-### 验证规则
-- 地址必须是有效的以太坊地址格式 (0x...)
-- 金额必须是正数
-- 不允许重复地址
-- 每个文件最多10,000条记录
+- Node.js + Express
+- TypeScript
+- Drizzle ORM + PostgreSQL
+- Multer 文件上传
+- Ethers.js Merkle 树生成
 
 ## 快速开始
 
-### 前提条件
-- Node.js 20+
+### 环境要求
+- Node.js 16+
 - PostgreSQL 数据库
 
-### 安装和运行
-
-1. **克隆仓库**
-```bash
-git clone <your-repo-url>
-cd merkle-tree-generator
-```
-
-2. **安装依赖**
+### 安装依赖
 ```bash
 npm install
 ```
 
-3. **配置环境变量**
+### 环境配置
 创建 `.env` 文件：
 ```env
-DATABASE_URL=your_postgresql_connection_string
-NODE_ENV=development
+DATABASE_URL=postgresql://username:password@localhost:5432/airdrop_db
 ```
 
-4. **运行数据库迁移**
+### 数据库迁移
 ```bash
-npx drizzle-kit push
+npm run db:push
 ```
 
-5. **启动开发服务器**
+### 启动开发服务器
 ```bash
 npm run dev
 ```
 
-应用将在 http://localhost:5000 启动。
+应用将在 http://localhost:5000 启动
 
-## 项目结构
+## API 接口
 
+### 上传 CSV 并生成 Merkle 树
+```http
+POST /api/upload
+Content-Type: multipart/form-data
+
+参数:
+- csvFile: CSV 文件
+- name: 空投名称 (必需)
+- description: 空投描述 (可选)
+- contractAddress: 合约地址 (可选)
+- tokenSymbol: 代币符号 (可选)
+- tokenDecimals: 代币精度 (可选，默认 18)
+- chainId: 链 ID (可选，默认 1)
+
+响应:
+{
+  "success": true,
+  "treeId": "tree-uuid",
+  "root": "0x...",
+  "totalEntries": 1000,
+  "totalAmount": "50000.00"
+}
 ```
-├── client/                 # React 前端
+
+### 获取 Merkle 证明
+```http
+GET /api/proof/:address
+
+响应:
+{
+  "address": "0x...",
+  "amount": "100.00", 
+  "proof": ["0x...", "0x..."],
+  "leaf": "0x...",
+  "root": "0x..."
+}
+```
+
+### 获取当前 Merkle Root
+```http
+GET /api/merkle-root
+
+响应:
+{
+  "root": "0x..."
+}
+```
+
+### 获取所有空投活动
+```http
+GET /api/trees
+
+响应:
+{
+  "trees": [
+    {
+      "id": "uuid",
+      "name": "Community Airdrop",
+      "description": "Q1 2024 rewards",
+      "contractAddress": "0x...",
+      "tokenSymbol": "TOKEN",
+      "tokenDecimals": "18",
+      "chainId": "1",
+      "root": "0x...",
+      "totalEntries": "1000",
+      "totalAmount": "50000.00",
+      "createdAt": "2024-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+### 下载空投 CSV
+```http
+GET /api/trees/:id/download
+
+响应: CSV 文件下载
+```
+
+## 智能合约集成
+
+### Claim 接口定义
+
+智能合约应实现以下接口用于空投领取：
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+interface IAirdropClaim {
+    /**
+     * @dev 领取空投代币
+     * @param amount 可领取的代币数量 (包含精度)
+     * @param merkleProof Merkle 证明数组
+     */
+    function claim(uint256 amount, bytes32[] calldata merkleProof) external;
+    
+    /**
+     * @dev 检查地址是否已领取
+     * @param account 要检查的地址
+     * @return 是否已领取
+     */
+    function isClaimed(address account) external view returns (bool);
+    
+    /**
+     * @dev 验证 Merkle 证明
+     * @param account 领取地址
+     * @param amount 领取数量
+     * @param merkleProof Merkle 证明
+     * @return 验证是否通过
+     */
+    function verify(
+        address account,
+        uint256 amount,
+        bytes32[] memory merkleProof
+    ) external view returns (bool);
+    
+    /**
+     * @dev 获取当前 Merkle Root
+     * @return 当前的 Merkle Root
+     */
+    function merkleRoot() external view returns (bytes32);
+}
+
+// 事件定义
+event Claimed(address indexed account, uint256 amount);
+event MerkleRootUpdated(bytes32 indexed oldRoot, bytes32 indexed newRoot);
+```
+
+### 数据格式
+
+系统生成的 Merkle 树使用以下格式：
+
+```solidity
+// Leaf 节点计算方式
+bytes32 leaf = keccak256(abi.encodePacked(account, amount));
+
+// Merkle 证明验证
+function verifyProof(
+    bytes32[] memory proof,
+    bytes32 root,
+    bytes32 leaf
+) internal pure returns (bool) {
+    bytes32 computedHash = leaf;
+    
+    for (uint256 i = 0; i < proof.length; i++) {
+        bytes32 proofElement = proof[i];
+        if (computedHash <= proofElement) {
+            computedHash = keccak256(abi.encodePacked(computedHash, proofElement));
+        } else {
+            computedHash = keccak256(abi.encodePacked(proofElement, computedHash));
+        }
+    }
+    
+    return computedHash == root;
+}
+```
+
+## CSV 文件格式
+
+### 必需列
+- `address`: 以太坊钱包地址 (0x...)
+- `amount`: 空投数量 (数字格式)
+
+### 示例 CSV
+```csv
+address,amount
+0x742d35Cc663C7bAB1cC173BcC1E2B912a7a1d3A1,1000.50
+0x8ba1f109551bD432803012645Hac136c86dbA92E3,2500.00
+0x123456789abcdef123456789abcdef123456789a,750.25
+```
+
+### 验证规则
+- 地址必须是有效的以太坊格式
+- 数量必须是正数
+- 不允许重复地址
+- 单次最多支持 10,000 条记录
+
+## 开发指南
+
+### 项目结构
+```
+├── client/               # React 前端
 │   ├── src/
-│   │   ├── components/     # UI 组件
-│   │   ├── lib/           # 工具库
-│   │   ├── pages/         # 页面组件
-│   │   └── hooks/         # React hooks
-├── server/                # Express 后端
-│   ├── index.ts          # 服务器入口
-│   ├── routes.ts         # API 路由
-│   └── storage.ts        # 数据存储接口
-├── shared/               # 共享类型和模式
-│   └── schema.ts         # 数据库模式和验证
-└── package.json
+│   │   ├── components/   # UI 组件
+│   │   ├── pages/       # 页面组件
+│   │   └── lib/         # 工具函数
+├── server/              # Express 后端
+│   ├── routes.ts        # API 路由
+│   ├── storage.ts       # 存储接口
+│   ├── db-storage.ts    # 数据库实现
+│   └── merkle-tree.ts   # Merkle 树生成
+├── shared/              # 共享类型定义
+│   └── schema.ts        # 数据库 Schema
+└── contracts/           # 智能合约示例
 ```
 
-## Merkle树实现
+### 数据库 Schema
 
-该应用使用自定义的SHA-256基础Merkle树实现：
+```sql
+-- 空投活动表
+CREATE TABLE merkle_tree_data (
+    id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    description TEXT,
+    contract_address TEXT,
+    token_symbol TEXT,
+    token_decimals DECIMAL DEFAULT 18,
+    chain_id DECIMAL DEFAULT 1,
+    root TEXT NOT NULL,
+    total_entries DECIMAL NOT NULL,
+    total_amount DECIMAL NOT NULL,
+    tree_height DECIMAL NOT NULL,
+    file_name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
-- **叶子节点生成**: `hash(address + amount)`
-- **内部节点**: `hash(左子节点 + 右子节点)`
-- **证明生成**: 高效的证明计算用于地址验证
-- **验证**: 客户端可以验证任何地址的Merkle证明
-
-## 部署
-
-### 使用 Replit
-该项目已配置为在Replit上运行。只需点击部署按钮即可部署到生产环境。
-
-### 手动部署
-1. 构建项目：`npm run build`
-2. 设置生产环境变量
-3. 运行生产服务器：`npm start`
+-- 空投条目表
+CREATE TABLE airdrop_entries (
+    id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+    tree_id VARCHAR REFERENCES merkle_tree_data(id),
+    address TEXT NOT NULL,
+    amount DECIMAL NOT NULL,
+    proof JSONB NOT NULL,
+    leaf_index DECIMAL NOT NULL
+);
+```
 
 ## 许可证
 
 MIT License
-
-## 贡献
-
-欢迎提交问题和拉取请求。对于重大更改，请先开启问题讨论您想要改变的内容。

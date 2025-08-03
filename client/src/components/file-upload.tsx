@@ -25,13 +25,24 @@ interface FileUploadProps {
 interface AirdropFormData {
   name: string;
   description?: string;
+  contractAddress?: string;
+  tokenSymbol?: string;
+  tokenDecimals?: string;
+  chainId?: string;
 }
 
 export default function FileUpload({ onUploadComplete }: FileUploadProps) {
   const [csvData, setCsvData] = useState<CsvRow[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [airdropForm, setAirdropForm] = useState<AirdropFormData>({ name: '', description: '' });
+  const [airdropForm, setAirdropForm] = useState<AirdropFormData>({ 
+    name: '', 
+    description: '',
+    contractAddress: '',
+    tokenSymbol: '',
+    tokenDecimals: '18',
+    chainId: '1'
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -44,6 +55,18 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
       formData.append('name', airdropForm.name);
       if (airdropForm.description) {
         formData.append('description', airdropForm.description);
+      }
+      if (airdropForm.contractAddress) {
+        formData.append('contractAddress', airdropForm.contractAddress);
+      }
+      if (airdropForm.tokenSymbol) {
+        formData.append('tokenSymbol', airdropForm.tokenSymbol);
+      }
+      if (airdropForm.tokenDecimals) {
+        formData.append('tokenDecimals', airdropForm.tokenDecimals);
+      }
+      if (airdropForm.chainId) {
+        formData.append('chainId', airdropForm.chainId);
       }
       
       const response = await apiRequest('POST', '/api/upload', formData);
@@ -224,6 +247,53 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               className="mt-1"
               rows={3}
             />
+          </div>
+        </div>
+
+        {/* Contract Configuration */}
+        <div className="space-y-4 border-t border-slate-200 pt-6 mb-6">
+          <h3 className="text-lg font-semibold text-slate-900">合约配置 (可选)</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="contract-address">合约地址</Label>
+              <Input
+                id="contract-address"
+                placeholder="0x... (如果已部署)"
+                value={airdropForm.contractAddress}
+                onChange={(e) => setAirdropForm(prev => ({ ...prev, contractAddress: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="token-symbol">代币符号</Label>
+              <Input
+                id="token-symbol"
+                placeholder="例如: USDT, ETH"
+                value={airdropForm.tokenSymbol}
+                onChange={(e) => setAirdropForm(prev => ({ ...prev, tokenSymbol: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="token-decimals">代币精度</Label>
+              <Input
+                id="token-decimals"
+                placeholder="18"
+                value={airdropForm.tokenDecimals}
+                onChange={(e) => setAirdropForm(prev => ({ ...prev, tokenDecimals: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="chain-id">链 ID</Label>
+              <Input
+                id="chain-id"
+                placeholder="1 (主网), 137 (Polygon)"
+                value={airdropForm.chainId}
+                onChange={(e) => setAirdropForm(prev => ({ ...prev, chainId: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
           </div>
         </div>
 

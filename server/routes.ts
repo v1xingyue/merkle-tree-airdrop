@@ -79,7 +79,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "File must be a CSV" });
       }
       
-      const { name, description } = req.body;
+      const { name, description, contractAddress, tokenSymbol, tokenDecimals, chainId } = req.body;
       if (!name || !name.trim()) {
         return res.status(400).json({ error: "Airdrop name is required" });
       }
@@ -122,6 +122,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const treeData = await storage.createMerkleTree({
         name: name.trim(),
         description: description?.trim() || null,
+        contractAddress: contractAddress?.trim() || null,
+        tokenSymbol: tokenSymbol?.trim() || null,
+        tokenDecimals: tokenDecimals || "18",
+        chainId: chainId || "1",
         root: merkleTree.root,
         totalEntries: valid.length.toString(),
         totalAmount: totalAmount.toString(),

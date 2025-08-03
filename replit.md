@@ -28,10 +28,17 @@ Preferred communication style: Simple, everyday language.
 
 ### Data Storage Design
 - **Database**: PostgreSQL configured via Drizzle ORM (actively connected and in use)
-- **Schema**: Three main tables - users, merkle_tree_data, and airdrop_entries
+- **Schema**: Enhanced with contract configuration fields (contract_address, token_symbol, token_decimals, chain_id)
 - **ORM**: Drizzle with Neon Database serverless driver
 - **Migrations**: Drizzle Kit for schema management and migrations
 - **Storage Implementation**: Upgraded from MemStorage to DatabaseStorage for persistent data
+
+### Smart Contract Integration (Added 2025-02-02)
+- **Contract Configuration**: Added optional fields for contract address, token symbol, decimals, and chain ID
+- **Frontend Forms**: Enhanced upload form with contract configuration section
+- **API Enhancement**: Upload endpoint now accepts and stores contract metadata
+- **Documentation**: Complete README with API docs and smart contract interfaces
+- **Sample Contract**: Full AirdropToken.sol implementation with Merkle proof verification
 
 ### Merkle Tree Implementation
 - **Algorithm**: Ethers.js keccak256-based Merkle tree generation (Ethereum-compatible)
