@@ -5,12 +5,18 @@
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "deploy": "hardhat run scripts/deploy.js",
-    "verify": "hardhat verify"
+    "deploy": "hardhat run scripts/deploy-merkle-airdrop.js",
+    "deploy:testnet": "hardhat run scripts/deploy-merkle-airdrop.js --network goerli",
+    "deploy:mainnet": "hardhat run scripts/deploy-merkle-airdrop.js --network mainnet",
+    "verify": "hardhat verify",
+    "clean": "hardhat clean",
+    "size": "hardhat size-contracts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^4.0.0",
-    "hardhat": "^2.19.0"
+    "hardhat": "^2.19.0",
+    "merkletreejs": "^0.3.10",
+    "chai": "^4.3.7"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.0.0"
